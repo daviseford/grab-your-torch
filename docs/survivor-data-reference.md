@@ -121,7 +121,7 @@ Advantage catalog: what type each advantage is.
 
 252 US rows. Seasons 11-50. The `conditions` field is the key to distinguishing beware advantages. The `advantage_type` field is the key to distinguishing idols from non-idol advantages.
 
-Known advantage types: Advantage Menu, Amulet, Bank your Vote, Block a Vote, Challenge Advantage, Choose your Champion, Control the Vote, Extra Vote, Goodwill Advantage, Hidden Immunity Idol, Hidden Immunity Idol Half, Idol Nullifier, Inheritance Advantage, Knowledge is Power, Preventative Hidden Immunity Idol, Reward Stealer, Safety without Power, Steal a Vote, Super Idol, Vote Blocker
+Known advantage types: Advantage Menu, Amulet, Bank your Vote, Block a Vote, Challenge Advantage, Choose your Champion, Control the Vote, Extra Vote, Goodwill Advantage, Hidden Immunity Idol, Hidden Immunity Idol Half, Idol Nullifier, Inheritance Advantage, Knowledge is Power, Preventative Hidden Immunity Idol, Reward Stealer, Safety without Choice, Safety without Power, Steal a Vote, Super Idol, Vote Blocker
 
 ### tribe_mapping.json (HIGH)
 

@@ -895,8 +895,7 @@ describe("season 51 episode 9", () => {
 });
 
 describe("season 51 episode 10", () => {
-  it("is the tenth and newest episode, post-merge and not a finale", () => {
-    expect(SEASON_51_EPISODES).toHaveLength(10);
+  it("is the tenth episode, post-merge and not a finale", () => {
     expect(SEASON_51_EPISODES[9]).toMatchObject({
       id: "episode_10",
       order: 10,
@@ -933,7 +932,8 @@ describe("season 51 episode 10", () => {
       inEpisode(SEASON_51_EVENTS, 10).map(
         (e) => `${e.castaway_id}:${e.action}`,
       ),
-    ).toEqual(["US0758:voted_out_with_idol"]);
+      // survivoR 644e522: Carter gave his idol to Cristian before the vote.
+    ).toEqual(["US0759:win_idol"]);
     const votes = inEpisode(SEASON_51_VOTE_HISTORY, 10);
     const against = (id: string) =>
       votes.filter((v) => v.target_castaway_id === id).length;
@@ -943,10 +943,127 @@ describe("season 51 episode 10", () => {
 
   it("scores the episode under the existing rules", () => {
     expect(nonZero(seasonPoints(10))).toEqual({
-      US0758: 9.5, // second boot (10.5) holding an unplayed idol (-1)
-      US0759: 3,
+      US0758: 10.5, // second boot; he gave his idol away first
+      US0759: 4, // immunity 3, idol received 1
       US0767: 10,
       US0768: 5,
+    });
+  });
+});
+
+/**
+ * Episodes 11 and 12 from doehm/survivoR@644e522 ("US51E12"). In Episode 11
+ * Sharonda won Safety without Choice on a journey and played it for Devin,
+ * who left Tribal safe and without a vote.
+ */
+const votesAgainst = (episode: number) => {
+  const counts: Record<string, number> = {};
+  for (const v of inEpisode(SEASON_51_VOTE_HISTORY, episode)) {
+    counts[v.target_castaway_id] = (counts[v.target_castaway_id] ?? 0) + 1;
+  }
+  return counts;
+};
+
+describe("season 51 episode 11", () => {
+  it("is the eleventh episode, post-merge and not a finale", () => {
+    expect(SEASON_51_EPISODES[10]).toMatchObject({
+      id: "episode_11",
+      order: 11,
+      name: "My Fangs Feel a Little Sharp Today",
+      air_date: "2026-12-02",
+      finale: false,
+      merge_occurs: false,
+      post_merge: true,
+    });
+  });
+
+  it("credits Sharonda's wins and advantage, and Cristian's boot with the idol", () => {
+    expect(
+      inEpisode(SEASON_51_CHALLENGES, 11).map((c) => [
+        c.variant,
+        c.winning_castaways,
+      ]),
+    ).toEqual([
+      ["immunity", ["US0772"]],
+      ["reward", ["US0772"]],
+    ]);
+    expect(
+      inEpisode(SEASON_51_ELIMINATIONS, 11).map((e) => [
+        e.castaway_id,
+        e.order,
+        e.variant,
+      ]),
+    ).toEqual([["US0759", 15, "tribal"]]);
+    expect(
+      inEpisode(SEASON_51_EVENTS, 11).map(
+        (e) => `${e.castaway_id}:${e.action}`,
+      ),
+    ).toEqual([
+      "US0759:voted_out_with_idol",
+      "US0756:win_other_advantage",
+      "US0756:use_extra_vote",
+      "US0772:find_other_advantage",
+      "US0772:use_other_advantage",
+      "US0772:go_on_journey",
+      "US0772:journey_risked_vote",
+      "US0772:journey_won_game",
+      "US0772:win_other_advantage",
+      "US0762:use_shot_in_the_dark_unsuccessfully",
+    ]);
+    // Devin was sent out and Eric played a Shot in the Dark; Jelly voted twice.
+    expect(votesAgainst(11)).toEqual({ US0759: 4, US0754: 2 });
+  });
+
+  it("scores the episode under the existing rules", () => {
+    expect(nonZero(seasonPoints(11))).toEqual({
+      US0756: 4, // Extra Vote received 2, played 2
+      US0759: 10, // boot 11, left holding an idol -1
+      US0762: 1, // Shot in the Dark
+      US0772: 14.5, // immunity 3, reward 2, advantage 7, journey 2.5
+    });
+  });
+});
+
+describe("season 51 episode 12", () => {
+  it("is the twelfth and newest episode, post-merge and not a finale", () => {
+    expect(SEASON_51_EPISODES).toHaveLength(12);
+    expect(SEASON_51_EPISODES[11]).toMatchObject({
+      id: "episode_12",
+      order: 12,
+      name: "My Time Is Up",
+      air_date: "2026-12-09",
+      finale: false,
+      merge_occurs: false,
+      post_merge: true,
+    });
+  });
+
+  it("credits Jelly's reward, Mike's immunity and Thien An's boot", () => {
+    expect(
+      inEpisode(SEASON_51_CHALLENGES, 12).map((c) => [
+        c.variant,
+        c.winning_castaways,
+      ]),
+    ).toEqual([
+      ["reward", ["US0756"]],
+      ["immunity", ["US0768"]],
+    ]);
+    expect(
+      inEpisode(SEASON_51_ELIMINATIONS, 12).map((e) => [
+        e.castaway_id,
+        e.order,
+        e.variant,
+      ]),
+    ).toEqual([["US0754", 16, "tribal"]]);
+    expect(inEpisode(SEASON_51_EVENTS, 12)).toEqual([]);
+    expect(votesAgainst(12)).toEqual({ US0754: 4, US0762: 2 });
+  });
+
+  it("scores the episode under the existing rules", () => {
+    expect(nonZero(seasonPoints(12))).toEqual({
+      US0754: 12,
+      US0756: 2,
+      US0768: 3,
     });
   });
 
@@ -958,7 +1075,7 @@ describe("season 51 episode 10", () => {
       SEASON_51_VOTE_HISTORY,
     ]) {
       for (const r of Object.values(records)) {
-        expect(r.episode_num).toBeLessThanOrEqual(10);
+        expect(r.episode_num).toBeLessThanOrEqual(12);
       }
     }
   });
