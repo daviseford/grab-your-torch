@@ -1122,4 +1122,93 @@ describe("transformResults", { timeout: 60000 }, () => {
       ).toEqual(["US0383", "US0451"]);
     });
   });
+
+  describe("survivoR 644e522 (US51E12)", () => {
+    // Episode 11 brought a new advantage, Safety without Choice: Sharonda won
+    // it on a journey and played it for Devin, who left Tribal safe without a
+    // vote. survivoR also corrected Episode 10: Carter gave his idol to
+    // Cristian instead of leaving with it, and Cristian left with it in 11.
+    const REF = "644e5224ee024217897a8eac5c91935c47eb144a";
+    let data: SurvivorSeasonData;
+    let row: SurvivorSeasonData["journeys"][number];
+    const events = (d: SurvivorSeasonData) =>
+      transformResults(d, 51)
+        .events.filter((e) => e.episodeNum >= 10)
+        .map((e) => `${e.episodeNum}:${e.castawayId}:${e.action}`);
+    const withRow = (patch: object) => ({
+      ...data,
+      journeys: data.journeys.map((j) => (j === row ? { ...j, ...patch } : j)),
+    });
+    beforeAll(async () => {
+      data = await fetchSeasonData(51, REF);
+      row = data.journeys.find((j) => j.episode === 11)!;
+    });
+
+    it("scores Episodes 10 to 12 from the corrected idol trail", () => {
+      expect(events(data)).toEqual([
+        "10:US0759:win_idol", // Carter gave it to Cristian
+        "11:US0759:voted_out_with_idol",
+        "11:US0756:win_other_advantage", // Devin gave Jelly his Extra Vote
+        "11:US0756:use_extra_vote",
+        "11:US0772:find_other_advantage",
+        "11:US0772:use_other_advantage",
+        "11:US0772:go_on_journey",
+        "11:US0772:journey_risked_vote",
+        "11:US0772:journey_won_game",
+        "11:US0772:win_other_advantage",
+        "11:US0762:use_shot_in_the_dark_unsuccessfully",
+      ]);
+      // Devin's "Safety without choice" vote row scores nothing for him.
+      expect(
+        data.voteHistory.find(
+          (v) => v.castaway_id === "US0761" && v.episode === 11,
+        ),
+      ).toMatchObject({
+        vote_event: "Safety without choice",
+        vote_event_outcome: "Safe",
+      });
+    });
+
+    it("applies the #320 regained-vote ruling to Sharonda's exact row", () => {
+      expect(row).toMatchObject({
+        version_season: "US51",
+        castaway: "Sharonda",
+        castaway_id: "US0772",
+        reward: "Regained vote; Safety without choice",
+        lost_vote: true,
+      });
+      expect(row.chose_to_play).toBeUndefined();
+      // She voted at that Tribal, so she did not lose her vote.
+      expect(
+        data.voteHistory.find(
+          (v) => v.castaway_id === "US0772" && v.episode === 11,
+        )?.vote_id,
+      ).toBe("US0759");
+      expect(events(data)).not.toContain("11:US0772:journey_lost_vote");
+      for (const patch of [
+        { lost_vote: false }, // survivoR fixed the flag
+        { reward: "Safety without choice" },
+        { castaway_id: "US0761" },
+        { chose_to_play: true },
+      ]) {
+        expect(() => transformResults(withRow(patch), 51)).toThrow(
+          "survivoR changed the corrected journey row US51|11|Sharonda",
+        );
+      }
+    });
+
+    it("still fails closed on an advantage type it does not know", () => {
+      const unknown = {
+        ...data,
+        advantageDetails: data.advantageDetails.map((d) =>
+          d.advantage_id === 8
+            ? { ...d, advantage_type: "Safety with Choice" }
+            : d,
+        ),
+      };
+      expect(() => transformResults(unknown, 51)).toThrow(
+        'Unknown advantage type "Safety with Choice"',
+      );
+    });
+  });
 });

@@ -594,6 +594,8 @@ const ADVANTAGE_TYPE_TO_FIND: Record<string, string> = {
   "Idol Nullifier": "find_idol_nullifier",
   "Knowledge is Power": "find_knowledge_is_power",
   "Safety without Power": "find_safety_without_power",
+  // S51 ep11: the holder sends another player out of Tribal, safe but unable to vote.
+  "Safety without Choice": "find_other_advantage",
   "Control the Vote": "find_control_the_vote",
   Amulet: "find_amulet",
   "Challenge Advantage": "find_challenge_advantage",
@@ -618,6 +620,7 @@ const ADVANTAGE_TYPE_TO_USE: Record<string, string> = {
   "Idol Nullifier": "use_idol_nullifier",
   "Knowledge is Power": "use_knowledge_is_power",
   "Safety without Power": "use_safety_without_power",
+  "Safety without Choice": "use_other_advantage",
   "Control the Vote": "use_control_the_vote",
   Amulet: "use_amulet",
   "Challenge Advantage": "use_challenge_advantage",
@@ -731,6 +734,8 @@ const ADVANTAGE_PLAY_VOTE_EVENTS = new Set([
   "Played bank your vote",
   "Played banked vote",
   "Safety without power",
+  // Recorded on the protected player's row; the holder's "Played" scores it.
+  "Safety without choice",
   "Control the vote",
 ]);
 
@@ -762,20 +767,38 @@ const IGNORED_JOURNEY_REWARDS = new Set([
  * reward "Regained vote": he lost his vote at docking and won it back (CBS's
  * Paramount+ recap, survivoR's Extra Vote record), and every other "Regained
  * vote" row in survivoR (S45-S49) has lost_vote false. Approved by Davis (#320).
+ *
+ * US51 ep11, survivoR 644e522 ("US51E12"): Sharonda's row has the same
+ * lost_vote true with "Regained vote", and survivoR's vote_history shows her
+ * voting at that Tribal, so the #320 ruling applies to it too.
  */
 const JOURNEY_ROW_CORRECTIONS: Record<
   string,
   {
-    published: { reward: string; lost_vote: boolean };
+    published: {
+      castaway_id: string | null;
+      reward: string;
+      lost_vote: boolean;
+    };
     castaway: string;
     castawayId: string;
     lost_vote: boolean;
   }
 > = {
   "US51|8|Christian": {
-    published: { reward: "Regained vote", lost_vote: true },
+    published: { castaway_id: null, reward: "Regained vote", lost_vote: true },
     castaway: "Cristian",
     castawayId: "US0759",
+    lost_vote: false,
+  },
+  "US51|11|Sharonda": {
+    published: {
+      castaway_id: "US0772",
+      reward: "Regained vote; Safety without choice",
+      lost_vote: true,
+    },
+    castaway: "Sharonda",
+    castawayId: "US0772",
     lost_vote: false,
   },
 };
@@ -787,6 +810,7 @@ const JOURNEY_REWARD_TO_WIN: Record<string, string> = {
   "steal a vote": "win_steal_a_vote",
   "bank your vote": "win_other_advantage",
   "safety without power": "win_other_advantage",
+  "safety without choice": "win_other_advantage",
   idol: "win_idol",
   "hidden immunity idol": "win_idol",
   "knowledge is power": "win_other_advantage",
@@ -1102,7 +1126,7 @@ function transformEvents(
     const correction = JOURNEY_ROW_CORRECTIONS[key];
     if (
       correction &&
-      (published.castaway_id != null ||
+      ((published.castaway_id ?? null) !== correction.published.castaway_id ||
         published.chose_to_play != null ||
         published.reward !== correction.published.reward ||
         published.lost_vote !== correction.published.lost_vote)
