@@ -586,7 +586,6 @@ export const SEASON_METADATA: Record<Season["id"], SeasonMeta> = {
     year: 2026,
     contestantCount: 21,
     img: "/images/season_51/season-51-logo.webp",
-    complete: false,
-    premiere: "2026-09-23",
+    complete: true,
   },
 };
