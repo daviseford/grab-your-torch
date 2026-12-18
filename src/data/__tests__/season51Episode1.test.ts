@@ -1025,8 +1025,7 @@ describe("season 51 episode 11", () => {
 });
 
 describe("season 51 episode 12", () => {
-  it("is the twelfth and newest episode, post-merge and not a finale", () => {
-    expect(SEASON_51_EPISODES).toHaveLength(12);
+  it("is the twelfth episode, post-merge and not a finale", () => {
     expect(SEASON_51_EPISODES[11]).toMatchObject({
       id: "episode_12",
       order: 12,
@@ -1066,6 +1065,74 @@ describe("season 51 episode 12", () => {
       US0768: 3,
     });
   });
+});
+
+/**
+ * Episode 13, the finale, from doehm/survivoR@72afda2 ("US51E13 complete").
+ * Mike was voted out, Devin beat Jelly at fire, and Sharonda won 9-0-0.
+ */
+describe("season 51 episode 13", () => {
+  it("is the thirteenth and last episode, and the only finale", () => {
+    expect(SEASON_51_EPISODES).toHaveLength(13);
+    expect(SEASON_51_EPISODES[12]).toMatchObject({
+      id: "episode_13",
+      order: 13,
+      name: "Heavy Is the Head That Wears the Crown",
+      air_date: "2026-12-16",
+      finale: true,
+      merge_occurs: false,
+      post_merge: true,
+    });
+    expect(SEASON_51_EPISODES.filter((e) => e.finale)).toHaveLength(1);
+  });
+
+  it("credits both challenges, the boots, the fire and the winner", () => {
+    expect(
+      inEpisode(SEASON_51_CHALLENGES, 13).map((c) => [
+        c.variant,
+        c.winning_castaways,
+      ]),
+    ).toEqual([
+      ["immunity", ["US0772"]],
+      ["reward", ["US0772"]],
+      ["immunity", ["US0762"]],
+    ]);
+    expect(
+      inEpisode(SEASON_51_ELIMINATIONS, 13).map((e) => [
+        e.castaway_id,
+        e.order,
+        e.variant,
+      ]),
+    ).toEqual([
+      ["US0768", 17, "tribal"],
+      ["US0756", 18, "tribal"],
+      ["US0761", 19, "final_tribal_council"],
+      ["US0762", 20, "final_tribal_council"],
+    ]);
+    expect(
+      inEpisode(SEASON_51_EVENTS, 13).map(
+        (e) => `${e.castaway_id}:${e.action}`,
+      ),
+    ).toEqual([
+      "US0761:win_fire_making",
+      "US0772:win_survivor",
+      "US0761:make_final_tribal_council",
+      "US0762:make_final_tribal_council",
+      "US0772:make_final_tribal_council",
+    ]);
+    // Only the vote at five; the fire and the jury are not castaway votes.
+    expect(votesAgainst(13)).toEqual({ US0768: 4, US0762: 1 });
+  });
+
+  it("scores the episode under the existing rules", () => {
+    expect(nonZero(seasonPoints(13))).toEqual({
+      US0756: 13.5, // second boot of the finale
+      US0761: 23, // boot 14, fire 5, final Tribal 4
+      US0762: 21.5, // immunity 3, boot 14.5, final Tribal 4
+      US0768: 13,
+      US0772: 29, // immunity 3, reward 2, final Tribal 4, winner 20
+    });
+  });
 
   it("holds nothing from an episode survivoR has not published", () => {
     for (const records of [
@@ -1075,7 +1142,7 @@ describe("season 51 episode 12", () => {
       SEASON_51_VOTE_HISTORY,
     ]) {
       for (const r of Object.values(records)) {
-        expect(r.episode_num).toBeLessThanOrEqual(12);
+        expect(r.episode_num).toBeLessThanOrEqual(13);
       }
     }
   });

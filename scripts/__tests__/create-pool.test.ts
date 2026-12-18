@@ -13,7 +13,12 @@ import {
   poolIdForSeason,
 } from "../create-pool.js";
 
-const season51 = SEASON_METADATA.season_51;
+// Season 51 as it was registered before it aired, when its pool was created.
+const season51 = {
+  ...SEASON_METADATA.season_51,
+  complete: false,
+  premiere: "2026-09-23",
+};
 
 const rosterInput = SEASON_51_PLAYERS.map((p) => ({
   castaway_id: p.castaway_id,
@@ -24,7 +29,7 @@ const buildS51 = () =>
   buildPoolDocument({
     seasonNum: 51,
     seasonName: season51.name,
-    premiere: season51.premiere!,
+    premiere: season51.premiere,
     players: rosterInput,
   });
 
@@ -185,7 +190,7 @@ describe("buildProvisionWrites", () => {
     const writes = buildProvisionWrites({
       seasonNum: 51,
       seasonName: season51.name,
-      premiere: season51.premiere!,
+      premiere: season51.premiere,
       players: rosterInput,
       now: new Date("2026-09-10T12:00:00.000Z"),
     });
