@@ -200,7 +200,10 @@ const POOL_PAGE_MAX_WIDTH = 928;
 const measurePoolPage = async (page: Page, width: number) => {
   await page.setViewportSize({ width, height: 900 });
   await page.goto("/pool/season_51");
-  const standings = page.getByRole("region", { name: /^Standings/ });
+  // Reads the live pool, whose label changes once the season is complete.
+  const standings = page.getByRole("region", {
+    name: /^(Standings as of episode \d+|Final standings)$/,
+  });
   await expect(standings.getByRole("table")).toBeVisible({ timeout: 30_000 });
   return standings.evaluate((section) => {
     const column = section.parentElement!.getBoundingClientRect();
