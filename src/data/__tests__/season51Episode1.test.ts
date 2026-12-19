@@ -1068,8 +1068,9 @@ describe("season 51 episode 12", () => {
 });
 
 /**
- * Episode 13, the finale, from doehm/survivoR@72afda2 ("US51E13 complete").
+ * Episode 13, the finale, from doehm/survivoR@72a40c2 ("US51 minor updates").
  * Mike was voted out, Devin beat Jelly at fire, and Sharonda won 9-0-0.
+ * That commit put Eric third and Devin second, the reverse of 72afda2.
  */
 describe("season 51 episode 13", () => {
   it("is the thirteenth and last episode, and the only finale", () => {
@@ -1106,8 +1107,8 @@ describe("season 51 episode 13", () => {
     ).toEqual([
       ["US0768", 17, "tribal"],
       ["US0756", 18, "tribal"],
-      ["US0761", 19, "final_tribal_council"],
-      ["US0762", 20, "final_tribal_council"],
+      ["US0762", 19, "final_tribal_council"],
+      ["US0761", 20, "final_tribal_council"],
     ]);
     expect(
       inEpisode(SEASON_51_EVENTS, 13).map(
@@ -1116,8 +1117,8 @@ describe("season 51 episode 13", () => {
     ).toEqual([
       "US0761:win_fire_making",
       "US0772:win_survivor",
-      "US0761:make_final_tribal_council",
       "US0762:make_final_tribal_council",
+      "US0761:make_final_tribal_council",
       "US0772:make_final_tribal_council",
     ]);
     // Only the vote at five; the fire and the jury are not castaway votes.
@@ -1127,8 +1128,8 @@ describe("season 51 episode 13", () => {
   it("scores the episode under the existing rules", () => {
     expect(nonZero(seasonPoints(13))).toEqual({
       US0756: 13.5, // second boot of the finale
-      US0761: 23, // boot 14, fire 5, final Tribal 4
-      US0762: 21.5, // immunity 3, boot 14.5, final Tribal 4
+      US0761: 23.5, // boot 14.5, fire 5, final Tribal 4
+      US0762: 21, // immunity 3, boot 14, final Tribal 4
       US0768: 13,
       US0772: 29, // immunity 3, reward 2, final Tribal 4, winner 20
     });
